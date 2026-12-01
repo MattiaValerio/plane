@@ -15,7 +15,7 @@ def writable_data(serializer, data):
 
 
 def issue_relation_snapshot(issue, data):
-    """Capture saved relation IDs before another request can update the issue.
+    """Capture saved relation IDs while handling an issue update.
 
     Only read relations included in the accepted request. In particular, do not
     use annotated assignee/label IDs or the original input: the serializer may

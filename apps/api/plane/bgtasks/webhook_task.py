@@ -607,10 +607,10 @@ def model_activity(
 
         current_value = current_instance.get(instance_key, None)
 
-        # Determine effective requested key:
-        # If requested_data contains both representations (e.g. 'assignees' and 'assignee_ids'),
-        # prefer instance_key, because that is the native representation recognized and
-        # persisted by the active serializer for this endpoint.
+        # Preserve deterministic handling of both aliases for legacy queued
+        # calls. New issue updates supply the actual saved relation snapshot
+        # below, because the old instance's field names do not establish which
+        # alias the serializer persisted.
         effective_key = key
         if alias_key and alias_key in requested_data:
             if instance_key in requested_data:
