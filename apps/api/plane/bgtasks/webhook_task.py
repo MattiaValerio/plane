@@ -557,7 +557,9 @@ def _to_serializable(val: Any) -> Any:
 
 
 @shared_task
-def model_activity(model_name, model_id, requested_data, current_instance, actor_id, slug, origin=None):
+def model_activity(
+    model_name, model_id, requested_data, current_instance, actor_id, slug, origin=None, updated_instance=None
+):
     """Function takes in two json and computes differences between keys of both the json"""
     if current_instance is None:
         webhook_activity.delay(
@@ -618,6 +620,12 @@ def model_activity(model_name, model_id, requested_data, current_instance, actor
 
         # Canonical API field name for webhook activity payload
         field_name = CANONICAL_API_FIELD_NAMES.get(effective_key, effective_key)
+
+        # Issue endpoints capture saved relation IDs after serializer.save().
+        # Their serializers can accept both aliases with different precedence,
+        # or filter list members, so the request alone is not the saved value.
+        if updated_instance is not None and field_name in updated_instance:
+            requested_value = updated_instance[field_name]
 
         if effective_key in LIST_RELATION_FIELDS:
             current_set = _normalize_id_set(current_value)
